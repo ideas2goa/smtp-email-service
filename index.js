@@ -119,7 +119,7 @@ app.post('/api/email/send', authenticateApiKey, async (req, res) => {
       port: Number(port),
       secure: Number(port) === 465,
       user: username,
-      passwordLength: password ? password.length : 0
+      passwordLength: password 
     });
 
     // Create transporter with the SMTP details provided in the request

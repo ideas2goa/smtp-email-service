@@ -122,6 +122,10 @@ app.post('/api/email/send', authenticateApiKey, async (req, res) => {
         user: username,
         pass: password,
       },
+      tls: {
+        rejectUnauthorized: false, // Accept self-signed certificates
+        minVersion: 'TLSv1.2'      // Use TLS 1.2 or higher
+      }
     });
 
     // Send email with all the details provided in the request

@@ -3,8 +3,6 @@ const cors = require('cors');
 const nodemailer = require('nodemailer');
 const path = require('path');
 const fs = require('fs');
-const http = require('http');
-const https = require('https');
 
 // Load environment variables from .env file
 require('dotenv').config();
@@ -154,36 +152,8 @@ app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'OK', message: 'Server is running' });
 });
 
-// Determine if we should use HTTPS
-const useHttps = process.env.USE_HTTPS === 'true';
-
-if (useHttps) {
-  try {
-    // SSL certificate paths - adjust these as needed
-    const sslOptions = {
-      key: fs.readFileSync('/etc/letsencrypt/live/handshake.greenhood.nl/privkey.pem'),
-      cert: fs.readFileSync('/etc/letsencrypt/live/handshake.greenhood.nl/fullchain.pem')
-    };
-
-    // Create HTTPS server
-    https.createServer(sslOptions, app).listen(443, () => {
-      console.log('Email Server running on port 443 with HTTPS');
-      console.log('Email API endpoint: https://handshake.greenhood.nl/api/email/send');
-    });
-  } catch (error) {
-    console.error('Failed to start HTTPS server:', error.message);
-    console.log('Falling back to HTTP server...');
-    
-    // Start HTTP server as fallback
-    http.createServer(app).listen(PORT, () => {
-      console.log(`Email Server running on port ${PORT} with HTTP (fallback mode)`);
-      console.log(`Email API endpoint: http://localhost:${PORT}/api/email/send`);
-    });
-  }
-} else {
-  // Start HTTP server for local development
-  http.createServer(app).listen(PORT, () => {
-    console.log(`Email Server running on port ${PORT} with HTTP`);
-    console.log(`Email API endpoint: http://localhost:${PORT}/api/email/send`);
-  });
-}
+// Start server
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  console.log(`Email API endpoint: http://localhost:${PORT}/api/email/send`);
+});

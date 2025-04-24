@@ -114,13 +114,7 @@ app.post('/api/email/send', authenticateApiKey, async (req, res) => {
     console.log('Received email request:', { name, email, address });
 
     // Log SMTP configuration (without password)
-    console.log('SMTP Configuration:', {
-      host,
-      port: Number(port),
-      secure: Number(port) === 465,
-      user: username,
-      passwordLength: password 
-    });
+    
 
     // Create transporter with the SMTP details provided in the request
     const transporter = nodemailer.createTransport({

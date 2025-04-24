@@ -1,93 +1,94 @@
-# DappEmailService
+# Email Server for GreenHood Ambassador
 
+This is a local Express.js server that replicates the functionality of the original email service at `https://outboundemail-qed4z.ondigitalocean.app`. It uses the exact same API structure and authentication method, so the frontend application can seamlessly switch between the original and local server.
 
+## Setup
 
-## Getting started
+1. Install dependencies:
+   ```
+   npm install
+   ```
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+2. Update frontend to use local server:
+   ```
+   node update-env.js
+   ```
+   This will create a backup of your original .env file and update it to use the local server.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+3. Start the server:
+   ```
+   npm start
+   ```
+   For development with auto-restart:
+   ```
+   npm run dev
+   ```
 
-## Add your files
+4. When you're done testing, restore the original .env file:
+   ```
+   node restore-env.js
+   ```
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+## API Endpoint
 
+### Send Email
+
+**Endpoint:** `POST /api/email/send`
+
+**Headers:**
+- Content-Type: application/json
+- x-api-key: [Your API Key]
+
+The server accepts multiple API keys defined in the `.env` file:
+- API keys are defined in the `API_KEYS` variable as a comma-separated list
+- By default, it includes the original API key, test keys, and any custom keys you add
+- You can easily add more API keys by updating the `API_KEYS` variable
+
+**Request Body:**
+```json
+{
+  "name": "John Doe",
+  "address": "0x1234567890abcdef1234567890abcdef12345678",
+  "email": "john.doe@example.com",
+  "reason": "I'm interested in becoming an ambassador",
+  "host": "smtp.example.com",
+  "port": 587,
+  "username": "your-email@example.com",
+  "password": "your-password",
+  "to": "recipient@example.com",
+  "subject": "New Ambassador Registration",
+  "text": "Plain text version of the email",
+  "html": "<h2>HTML version of the email</h2>"
+}
 ```
-cd existing_repo
-git remote add origin https://git.telerain.com/greenhood/dapps/dappemailservice.git
-git branch -M main
-git push -uf origin main
+
+### Health Check
+
+**Endpoint:** `GET /api/health`
+
+Use this to verify the server is running: `http://localhost:3000/api/health`
+
+## Testing with Postman
+
+1. Set the request URL to: `http://localhost:3000/api/email/send`
+2. Set the request method to: `POST`
+3. Add the header: `x-api-key: test-api-key` (or any of the valid API keys)
+4. Add the header: `Content-Type: application/json`
+5. Add the following JSON body (replace with your actual SMTP details):
+
+```json
+{
+  "name": "John Doe",
+  "address": "0x1234567890abcdef1234567890abcdef12345678",
+  "email": "john.doe@example.com",
+  "reason": "I'm interested in becoming an ambassador",
+  "host": "email.365always.online",
+  "port": 465,
+  "username": "noreply@ideas2goal.com",
+  "password": "your-smtp-password",
+  "to": "support@greenhood.nl",
+  "subject": "New Registration Submission from Website",
+  "text": "New Registration Submission",
+  "html": "<h2>New Registration Submission</h2><p><strong>Name:</strong> John Doe</p><p><strong>Address:</strong> 0x1234567890abcdef1234567890abcdef12345678</p><p><strong>Email:</strong> john.doe@example.com</p><p><strong>Reason:</strong></p><p>I'm interested in becoming an ambassador</p>"
+}
 ```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://git.telerain.com/greenhood/dapps/dappemailservice/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.

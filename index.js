@@ -3,6 +3,30 @@ const cors = require('cors');
 const nodemailer = require('nodemailer');
 const path = require('path');
 const fs = require('fs');
+const multer = require('multer');
+
+// Configure multer for file uploads
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    // Create uploads directory if it doesn't exist
+    const uploadDir = path.join(__dirname, 'uploads');
+    if (!fs.existsSync(uploadDir)) {
+      fs.mkdirSync(uploadDir, { recursive: true });
+    }
+    cb(null, uploadDir);
+  },
+  filename: (req, file, cb) => {
+    // Generate unique filename with original extension
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    const ext = path.extname(file.originalname);
+    cb(null, file.fieldname + '-' + uniqueSuffix + ext);
+  }
+});
+
+const upload = multer({ 
+  storage: storage,
+  limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit per file
+});
 
 // Load environment variables from .env file
 require('dotenv').config();
@@ -82,7 +106,7 @@ const authenticateApiKey = (req, res, next) => {
   next();
 };
 
-// Email sending endpoint
+// Email sending endpoint without attachments
 app.post('/api/email/send', authenticateApiKey, async (req, res) => {
   try {
     // Extract all fields from the request body exactly as they come from the frontend
@@ -155,6 +179,93 @@ app.post('/api/email/send', authenticateApiKey, async (req, res) => {
   }
 });
 
+// Email sending endpoint with attachments
+app.post('/api/email/send-with-attachment', upload.array('attachments', 3), authenticateApiKey, async (req, res) => {
+  try {
+    // Extract fields from the request body
+    const {
+      name,
+      email,
+      host,
+      port,
+      username,
+      password,
+      to,
+      subject,
+      text,
+      html,
+      feedbackType // Can be 'bug', 'feedback', or 'idea'
+    } = req.body;
+
+    // Validate required fields
+    if (!name || !email) {
+      return res.status(400).json({ error: 'Missing required form fields' });
+    }
+    
+    // Validate required SMTP and email fields
+    if (!host || !port || !username || !password || !to || !subject) {
+      return res.status(400).json({ error: 'Missing required email configuration fields' });
+    }
+
+    console.log('Received email request with attachments:', { name, email, feedbackType });
+    console.log('Attachments:', req.files ? req.files.length : 0);
+
+    // Create transporter with the SMTP details provided
+    const transporter = nodemailer.createTransport({
+      host,
+      port: Number(port),
+      secure: Number(port) === 465,
+      auth: {
+        user: username,
+        pass: password,
+        method: 'LOGIN'
+      },
+      tls: {
+        rejectUnauthorized: false,
+        minVersion: 'TLSv1.2',
+        ciphers: 'HIGH:MEDIUM:!aNULL:!MD5:!RC4'
+      },
+      debug: true
+    });
+
+    // Prepare email options
+    const mailOptions = {
+      from: `"${name}" <${email}>`,
+      to,
+      subject: `${subject} - ${feedbackType || 'Feedback'}`,
+      text: text || `Feedback from ${name}`,
+      html: html || `<p>Feedback from ${name}</p>`,
+      attachments: []
+    };
+
+    // Add attachments if available
+    if (req.files && req.files.length > 0) {
+      mailOptions.attachments = req.files.map(file => ({
+        filename: file.originalname,
+        path: file.path
+      }));
+    }
+
+    console.log('Sending email with attachments...');
+    const info = await transporter.sendMail(mailOptions);
+
+    // Clean up temporary attachment files after sending
+    if (req.files && req.files.length > 0) {
+      req.files.forEach(file => {
+        fs.unlink(file.path, (err) => {
+          if (err) console.error(`Error deleting file ${file.path}:`, err);
+        });
+      });
+    }
+
+    console.log('Email with attachments sent:', info.messageId);
+    res.status(200).json({ success: true, messageId: info.messageId });
+  } catch (error) {
+    console.error('Error sending email with attachments:', error);
+    res.status(500).json({ error: error.message || 'Failed to send email with attachments' });
+  }
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'OK', message: 'Server is running' });
@@ -164,4 +275,5 @@ app.get('/api/health', (req, res) => {
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
   console.log(`Email API endpoint: http://localhost:${PORT}/api/email/send`);
+  console.log(`Email API endpoint with attachments: http://localhost:${PORT}/api/email/send-with-attachment`);
 });

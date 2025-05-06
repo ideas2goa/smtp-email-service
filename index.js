@@ -88,9 +88,7 @@ app.post('/api/email/send', authenticateApiKey, async (req, res) => {
     // Extract all fields from the request body exactly as they come from the frontend
     const {
       name,
-      address,
       email,
-      reason,
       host,
       port,
       username,
@@ -102,7 +100,7 @@ app.post('/api/email/send', authenticateApiKey, async (req, res) => {
     } = req.body;
 
     // Validate required fields from the UI form
-    if (!name || !address || !email || !reason) {
+    if (!name || !email) {
       return res.status(400).json({ error: 'Missing required form fields' });
     }
     
@@ -111,7 +109,7 @@ app.post('/api/email/send', authenticateApiKey, async (req, res) => {
       return res.status(400).json({ error: 'Missing required email configuration fields' });
     }
 
-    console.log('Received email request:', { name, email, address });
+    console.log('Received email request:', { name, email });
 
     // Log SMTP configuration (without password)
     

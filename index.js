@@ -111,16 +111,18 @@ app.post('/api/email/send', authenticateApiKey, async (req, res) => {
   try {
     // Extract all fields from the request body exactly as they come from the frontend
     const {
-      name,
-      email,
       host,
       port,
       username,
       password,
+      name,
+      email,
+      fromEmail, // Optional parameter for controlled FROM address
       to,
       subject,
       text,
-      html
+      html,
+      reason
     } = req.body;
 
     // Validate required fields from the UI form
@@ -156,15 +158,20 @@ app.post('/api/email/send', authenticateApiKey, async (req, res) => {
       debug: true // Enable debug logs
     });
 
+    // Use fromEmail if provided, otherwise fall back to the user's email
+    const fromAddress = fromEmail ? fromEmail : `"${name}" <${email}>`;
+    console.log('- Using from address:', fromAddress);
+
     // Send email with all the details provided in the request
     console.log('Sending email with the following details:');
-    console.log('- From:', `"${name}" <${email}>`);
+    console.log('- From:', fromAddress);
     console.log('- To:', to);
     console.log('- Subject:', subject);
     console.log('- HTML content length:', html ? html.length : 0);
     
+    
     const info = await transporter.sendMail({
-      from: `"${name}" <${email}>`,
+      from: fromAddress,
       to,
       subject,
       text: text || `Registration from ${name}`,
@@ -186,6 +193,7 @@ app.post('/api/email/send-with-attachment', upload.array('attachments', 3), auth
     const {
       name,
       email,
+      fromEmail, // Optional parameter for controlled FROM address
       host,
       port,
       username,
@@ -228,9 +236,13 @@ app.post('/api/email/send-with-attachment', upload.array('attachments', 3), auth
       debug: true
     });
 
+    // Use fromEmail if provided, otherwise fall back to the user's email
+    const fromAddress = fromEmail ? `"${name}" <${fromEmail}>` : `"${name}" <${email}>`;
+    console.log('- Using from address:', fromAddress);
+    
     // Prepare email options
     const mailOptions = {
-      from: `"${name}" <${email}>`,
+      from: fromAddress,
       to,
       subject: `${subject} - ${feedbackType || 'Feedback'}`,
       text: text || `Feedback from ${name}`,

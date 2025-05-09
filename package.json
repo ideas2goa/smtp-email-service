@@ -1,7 +1,7 @@
 {
   "name": "email-server",
   "version": "1.0.0",
-  "description": "Email sending server for GreenHood Ambassador",
+  "description": "Email sending server for Greenhood Ambassador",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",

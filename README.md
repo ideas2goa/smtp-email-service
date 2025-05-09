@@ -1,4 +1,4 @@
-# Email Server for GreenHood Ambassador
+# Email Server for Greenhood Ambassador
 
 This is a local Express.js server that replicates the functionality of the original email service at `https://outboundemail-qed4z.ondigitalocean.app`. It uses the exact same API structure and authentication method, so the frontend application can seamlessly switch between the original and local server.
 

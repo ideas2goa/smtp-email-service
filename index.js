@@ -144,7 +144,8 @@ app.post('/api/email/send', authenticateApiKey, async (req, res) => {
     const transporter = nodemailer.createTransport({
       host,
       port: Number(port),
-      secure: Number(port) === 465, // true for 465, false for other ports
+      secure: false, // Force STARTTLS
+      requireTLS: true, // Force STARTTLS
       auth: {
         user: username,
         pass: password,
@@ -222,18 +223,19 @@ app.post('/api/email/send-with-attachment', upload.array('attachments', 3), auth
     const transporter = nodemailer.createTransport({
       host,
       port: Number(port),
-      secure: Number(port) === 465,
+      secure: false, // Force STARTTLS
+      requireTLS: true, // Force STARTTLS
       auth: {
         user: username,
         pass: password,
         method: 'LOGIN'
       },
       tls: {
-        rejectUnauthorized: false,
-        minVersion: 'TLSv1.2',
+        rejectUnauthorized: false, // Accept self-signed certificates
+        minVersion: 'TLSv1.2',     // Use TLS 1.2 or higher
         ciphers: 'HIGH:MEDIUM:!aNULL:!MD5:!RC4'
       },
-      debug: true
+      debug: true // Enable debug logs
     });
 
     // Use fromEmail if provided, otherwise fall back to the user's email
